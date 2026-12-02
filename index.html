@@ -1,1 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172554">
+<title>My Daily Tracker</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  margin: 0;
+  padding: 20px;
+  color: #172554;
+}
+.container {
+  max-width: 600px;
+  margin: auto;
+}
+header {
+  background: #172554;
+  color: white;
+  padding: 24px;
+  border-radius: 16px;
+  text-align: center;
+}
+.card {
+  background: white;
+  padding: 18px;
+  margin-top: 16px;
+  border-radius: 14px;
+}
+input, select, button {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+}
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid #eee;
+  padding: 12px 0;
+}
+.task input {
+  width: 22px;
+}
+.task span {
+  flex: 1;
+}
+.done {
+  text-decoration: line-through;
+  color: gray;
+}
+.delete {
+  width: auto;
+  background: #dc2626;
+  padding: 8px;
+}
+.progress {
+  background: #e2e8f0;
+  height: 12px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#bar {
+  height: 100%;
+  background: #16a34a;
+  width: 0%;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<h1>My Daily Tracker</h1>
+<p>Plan Today. Achieve Tomorrow.</p>
+<p id="today"></p>
+</header>
 
+<div class="card">
+<h2>Today's Progress</h2>
+<h3 id="count">0 / 0 Completed</h3>
+<div class="progress"><div id="bar"></div></div>
+</div>
+
+<div class="card">
+<h2>Add New Task</h2>
+<input id="taskName" placeholder="Enter your task">
+<input id="taskDate" type="date">
+<select id="category">
+<option>Personal</option>
+<option>Office</option>
+<option>Learning</option>
+<option>Health</option>
+</select>
+<select id="priority">
+<option>Medium Priority</option>
+<option>High Priority</option>
+<option>Low Priority</option>
+</select>
+<button onclick="addTask()">Add Task</button>
+</div>
+
+<div class="card">
+<h2>My Tasks</h2>
+<div id="tasks"></div>
+</div>
+
+<div class="card">
+<h2>Weekly Summary</h2>
+<p id="summary">No tasks completed yet.</p>
+</div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+
+function save() {
+  localStorage.setItem("myTasks", JSON.stringify(tasks));
+  render();
+}
+
+function addTask() {
+  const name = document.getElementById("taskName").value.trim();
+  const date = document.getElementById("taskDate").value;
+  if (!name || !date) {
+    alert("Please enter task name and date");
+    return;
+  }
+  tasks.push({
+    id: Date.now(),
+    name,
+    date,
+    category: document.getElementById("category").value,
+    priority: document.getElementById("priority").value,
+    done: false
+  });
+  document.getElementById("taskName").value = "";
+  save();
+}
+
+function toggleTask(id) {
+  tasks = tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+  save();
+}
+
+function deleteTask(id) {
+  if (confirm("Delete this task?")) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+  }
+}
+
+function render() {
+  const date = new Date().toLocaleDateString("en-CA");
+  const todaysTasks = tasks.filter(t => t.date === date);
+  const completed = todaysTasks.filter(t => t.done).length;
+  const total = todaysTasks.length;
+  document.getElementById("count").textContent =
+    ${completed} / ${total} Completed;
+  document.getElementById("bar").style.width =
+    (total ? completed / total * 100 : 0) + "%";
+
+  document.getElementById("tasks").innerHTML = "";
+  todaysTasks.forEach(t => {
+    const div = document.createElement("div");
+    div.className = "task";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = t.done;
+    checkbox.onchange = () => toggleTask(t.id);
+    const span = document.createElement("span");
+    span.textContent = t.name + " · " + t.category + " · " + t.priority;
+    if (t.done) span.className = "done";
+    const del = document.createElement("button");
+    del.className = "delete";
+    del.textContent = "Delete";
+    del.onclick = () => deleteTask(t.id);
+    div.append(checkbox, span, del);
+    document.getElementById("tasks").appendChild(div);
+  });
+
+  document.getElementById("summary").textContent =
+    ${completed} completed out of ${total} tasks today.;
+}
+
+document.getElementById("today").textContent =
+  new Date().toDateString();
+render();
+</script>
+</body>
+</html>
