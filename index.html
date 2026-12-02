@@ -124,10 +124,17 @@ button {
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+let tasks = [];
+try {
+  tasks = JSON.parse(localStorage.getItem("myTasks") || "[]");
+} catch (e) {
+  tasks = [];
+}
 
 function save() {
-  localStorage.setItem("myTasks", JSON.stringify(tasks));
+  try {
+    localStorage.setItem("myTasks", JSON.stringify(tasks));
+  } catch (e) {}
   render();
 }
 
@@ -197,7 +204,8 @@ function render() {
 
 document.getElementById("today").textContent =
   new Date().toDateString();
-  let tasks = ();
+document.getElementById("taskDate").value =
+  new Date().toLocaleDateString("en-CA");
 render();
 </script>
 </body>
